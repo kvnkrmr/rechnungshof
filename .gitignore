@@ -1,0 +1,24 @@
+# Virtuelle Umgebung
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Daten (zu groß / abgeleitet)
+rote_nummern_datengrundlage/
+data/extractions.csv
+
+# Archiv
+*.7z
+
+# Editor
+.DS_Store
+
+# Aufgabenstellung
+aufgabenstellung/
+
+# Plugins
+docs/superpowers
