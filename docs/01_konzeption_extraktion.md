@@ -58,6 +58,35 @@ Die Regex-Patterns wurden so gestaltet, dass:
 python extractor/extractor.py <pdf-verzeichnis> -o output.csv
 ```
 
+**`extractor/metadata.py`** enthält die Pure-Function `extract_metadata(text)`, die aus dem
+Text der ersten Seite dokumentbezogene Angaben gewinnt (siehe nächster Abschnitt).
+
+### Zweite Ausgabe: Dokument-Metadaten und Haushaltsrelevanz
+
+Im selben Durchlauf erzeugt der Extractor neben der zeilenbasierten `extractions.csv` eine
+zweite, dokumentbezogene Datei `dokumente.csv` (eine Zeile je PDF):
+
+| Spalte | Inhalt |
+|---|---|
+| `Dokument`, `Rote_Nummer`, `Wahlperiode` | Identität aus Dateiname |
+| `Berichtsdatum` | aus dem Kopf, ISO-normalisiert (`2022-03-04`) |
+| `Absender` | „Senatsverwaltung für …" / „Bezirksamt …" |
+| `Ressort_Kuerzel` | aus der E-Mail-Domain (`SENFIN`, `SENUMVK`) |
+| `Seitenzahl`, `Anzahl_Titelreferenzen` | Umfang und Trefferdichte |
+| `Haushaltsrelevant` | `ja` bei ≥1 Titelreferenz, sonst `unklar` |
+
+Das **Berichtsdatum** wird sowohl in numerischer (`04.03.2022`) als auch in ausgeschriebener
+Form (`20. April 2022`) erkannt und nach ISO normalisiert. Der **Absender** wird aus den
+ersten Kopfzeilen gewonnen (inkl. umgebrochener zweizeiliger Behördennamen). Das
+**Ressort-Kürzel** stammt aus der E-Mail-Domain und ist über Dokumente hinweg gut
+vergleichbar. Diese Angaben sind best-effort; nicht erkennbare Felder bleiben leer
+(gemessen: Datum 122/136, Kürzel 101/136, Absender ~114/136).
+
+Das Feld **`Haushaltsrelevant`** ist eine bewusst konservative Heuristik: Dokumente ohne
+erkannte Titelreferenz werden als `unklar` markiert (statt fälschlich als „nicht relevant"),
+da sie auch eine nicht abgedeckte Darstellungsform enthalten können. Die Spalte
+`Anzahl_Titelreferenzen` erlaubt Nutzenden eine eigene Einschätzung.
+
 ### Ergebnisse auf dem Datensatz
 
 Auf den 137 vorliegenden PDFs der 19. Wahlperiode wurden **1.723 Titelreferenzen** in **106 von 137 Dokumenten** gefunden. 31 Dokumente enthielten keine expliziten Kapitel/Titel-Referenzen — diese sind entweder nicht haushaltsrelevant oder verwenden eine andere Darstellungsform (z.B. Tabellen ohne Textreferenz, die von pdfplumber nicht erkannt werden).
@@ -69,13 +98,22 @@ Auf den 137 vorliegenden PDFs der 19. Wahlperiode wurden **1.723 Titelreferenzen
 - Tabellen in komplexem Layout: PDFs mit mehrspaltigen Tabellen können durch pdfplumber falsch geparst werden
 - Gescannte PDFs: Nicht-durchsuchbare PDFs (z.B. eingescannte Papierdokumente) liefern leeren Text
 
-**Bewusste Designentscheidung:** Es wurde keine Filterung nach „Haushaltsrelevanz" implementiert — alle gefundenen Treffer werden ausgegeben. Die Filterung kann in einer nachgelagerten Verarbeitung oder in der Applikation erfolgen.
+**Bewusste Designentscheidung:** Die Extraktionszeilen (`extractions.csv`) werden **nicht**
+nach Haushaltsrelevanz gefiltert — alle gefundenen Treffer werden ausgegeben. Stattdessen
+liefert die dokumentbezogene `dokumente.csv` ein konservatives `Haushaltsrelevant`-Flag (s.o.),
+das die Filterung in App und Datenprodukt ermöglicht, ohne potenziell relevante Dokumente
+vorab zu verwerfen.
 
 ## Ausblick: Mögliche Erweiterungen
 
+### Umgesetzt (siehe `dokumente.csv`)
+- **Metadaten-Extraktion**: Berichtsdatum, Absender und Ressort-Kürzel aus dem Dokumentenkopf
+- **Haushaltsrelevanz-Flag**: konservative Markierung von Dokumenten ohne Titelreferenz
+
 ### Kurzfristig realisierbar
 - **Erweiterte Pattern-Abdeckung**: Erkennung von Abkürzungen (`Kap.`, `Tit.`) und tabellarischen Darstellungen
-- **Metadaten-Extraktion**: Automatische Erkennung von Berichtsdatum, zuständigem Ressort und Art des Vorgangs (Auflage, Bericht, Antrag) aus dem Dokumentenkopf
+- **Art des Vorgangs**: Klassifikation in Auflage, Bericht, Antrag aus dem Dokumentenkopf
+- **Relevanz-Verfeinerung**: Schlüsselwort-Scan (Euro-Beträge, „Kapitel"/„Titel"/„Ansatz") für `unklar`-Dokumente, um „Extraktion verfehlt" von „nicht relevant" zu unterscheiden
 - **Konfidenz-Score**: Bewertung der Extraktionsqualität je Dokument (z.B. anhand der Dichte strukturierter Referenzen)
 
 ### Mittelfristig

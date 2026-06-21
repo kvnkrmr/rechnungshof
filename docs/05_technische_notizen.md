@@ -152,8 +152,9 @@ Es gibt bewusst **keine** `requirements.txt` — die Versionen werden ausschlie�
 
 ## Offene Punkte / Nächste Schritte
 
-1. **Power BI Datenprodukt**: Konzept steht in `02_konzeption_datenprodukt.md`, noch nicht implementiert
-2. **Extractor auf weitere Wahlperioden ausweiten**: Schema ist kompatibel, Pfad-Präfix `h17-`, `h18-` müsste im Dateinamen berücksichtigt werden
-3. **Metadaten-Extraktion**: Berichtsdatum und zuständiges Ressort aus Dokumentenkopf extrahieren (Struktur ist weitgehend einheitlich: Zeile 4-5 im PDF-Kopf)
-4. **Konfidenz-Score**: Dokumente ohne Treffer als "möglicherweise nicht haushaltsrelevant" markieren
-5. **Tabellen-Extraktion**: `pdfplumber` hat eine `extract_tables()`-Funktion, die für Dokumente mit tabellarischen Titelauflistungen (statt Fließtext) bessere Ergebnisse liefern könnte
+1. **Power BI Datenprodukt** (umgesetzt): flacher CSV-Export `powerbi/export_powerbi.py` → `data/powerbi_export.csv`, Aufbauanleitung in `06_powerbi_anleitung.md`
+2. **Metadaten-Extraktion** (umgesetzt): `extractor/metadata.py` extrahiert Berichtsdatum, Absender und Ressort-Kürzel; Ausgabe in `data/dokumente.csv`
+3. **Haushaltsrelevanz-Flag** (umgesetzt): Dokumente ohne Titel-Treffer als `unklar` markiert (konservativ); Spalte `Haushaltsrelevant` in `dokumente.csv`
+4. **Extractor auf weitere Wahlperioden ausweiten**: Schema ist kompatibel, WP wird bereits aus dem Dateinamen abgeleitet — es liegen jedoch nur WP-19-PDFs vor
+5. **Relevanz-Verfeinerung**: Schlüsselwort-Scan für `unklar`-Dokumente zur Unterscheidung „Extraktion verfehlt" vs. „nicht relevant"
+6. **Tabellen-Extraktion**: `pdfplumber.extract_tables()` für Dokumente mit tabellarischen Titelauflistungen (statt Fließtext)

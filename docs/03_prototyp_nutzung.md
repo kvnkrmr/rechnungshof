@@ -25,13 +25,18 @@ Die Abhängigkeiten (streamlit, pandas, pdfplumber, openpyxl, pytest) sind in `p
 
 ### Zweck
 
-Liest alle PDFs in einem Verzeichnis und gibt eine CSV-Datei aus, die alle gefundenen Kapitel- und Titel-Referenzen mit Seitennummer enthält.
+Liest alle PDFs in einem Verzeichnis und erzeugt **zwei** CSV-Dateien:
+1. **`extractions.csv`** — alle gefundenen Kapitel- und Titel-Referenzen mit Seitennummer
+2. **`dokumente.csv`** — eine Zeile je PDF mit Metadaten (Berichtsdatum, Absender, Ressort)
+   und einem Haushaltsrelevanz-Flag
 
 ### Aufruf
 
 ```bash
 python extractor/extractor.py <pdf-verzeichnis> -o <ausgabe.csv>
 ```
+
+`dokumente.csv` wird automatisch im selben Verzeichnis wie die `-o`-Ausgabe abgelegt.
 
 **Beispiel mit den bereitgestellten PDFs:**
 
@@ -47,6 +52,7 @@ python extractor/extractor.py "rote_nummern_datengrundlage/Rote Nummern" -o data
   h19-0023-v.pdf... 18 matches
   ...
 Total: 1723 rows → data/extractions.csv
+Dokumente: 136 (98 haushaltsrelevant) → data/dokumente.csv
 ```
 
 ### Ausgabeformat
@@ -67,6 +73,25 @@ h19-0022-v.pdf,1,Kapitel,1510
 | `Seite` | Seitennummer im Dokument (1-basiert) |
 | `Merkmal` | `Kapitel` oder `Titel` |
 | `Nummer` | 4-stellige Kapitelnummer oder 5-stellige Titelnummer |
+
+### Zweite Ausgabe: `dokumente.csv`
+
+Eine Zeile je PDF mit dokumentbezogenen Metadaten und Relevanz-Einschätzung:
+
+```csv
+Dokument,Rote_Nummer,Wahlperiode,Berichtsdatum,Absender,Ressort_Kuerzel,Seitenzahl,Anzahl_Titelreferenzen,Haushaltsrelevant
+h19-0173-v.pdf,h19-0173,19,2022-03-04,Senatsverwaltung für Finanzen,SENFIN,179,137,ja
+h19-0024.A-v.pdf,h19-0024.A,19,,,,1,0,unklar
+```
+
+| Spalte | Beschreibung |
+|---|---|
+| `Berichtsdatum` | Datum aus dem Kopf, ISO-normalisiert; leer wenn nicht erkennbar |
+| `Absender` | Absendende Stelle (Senatsverwaltung/Bezirksamt) |
+| `Ressort_Kuerzel` | Kürzel aus der E-Mail-Domain (`SENFIN`, `SENUMVK`); leer ohne Mail |
+| `Seitenzahl` | Anzahl Seiten im PDF |
+| `Anzahl_Titelreferenzen` | gefundene Titel-Treffer im Dokument |
+| `Haushaltsrelevant` | `ja` bei ≥1 Titelreferenz, sonst `unklar` (konservativ) |
 
 ### Nutzung mit neuen Dokumenten
 
@@ -116,8 +141,11 @@ Die App öffnet sich automatisch im Browser unter `http://localhost:8501`.
 **4. Treffertabelle (Hauptbereich)**
 
 - Alle Roten Nummern, die das gewählte Paar (Kapitel, Titel) referenzieren
-- Pro Zeile: Rote-Nummer-ID, Wahlperiode, Seiten (auf denen der Titel gefunden wurde)
+- Pro Zeile: Rote-Nummer-ID, **Berichtsdatum**, **Ressort**, Seiten (auf denen der Titel gefunden wurde)
 - PDF-Download-Button für direkte Einsicht in das Originaldokument
+
+> Berichtsdatum und Ressort stammen aus `data/dokumente.csv`. Fehlt die Datei (z.B. frische
+> Installation ohne Extraktion), bleiben diese Spalten leer (`—`), die App funktioniert weiter.
 
 ### Datenquelle
 
@@ -127,13 +155,39 @@ Sobald eine neue Extraktion durchgeführt wurde, zeigt die App die aktualisierte
 
 ---
 
+## Prototyp 3: Power-BI-Export (`powerbi/export_powerbi.py`)
+
+### Zweck
+
+Erzeugt aus `extractions.csv`, den Haushaltsdaten und `dokumente.csv` eine flache,
+importfertige CSV (`data/powerbi_export.csv`) — eine Zeile pro Rote-Nummer×Titel mit
+Soll-Beträgen je Jahr und den Dokument-Metadaten. Dient als Datengrundlage für einen
+Power-BI-Bericht (Aufbauanleitung in `06_powerbi_anleitung.md`).
+
+### Aufruf
+
+```bash
+uv run python powerbi/export_powerbi.py
+# → 1672 Verknüpfungen → data/powerbi_export.csv
+```
+
+---
+
 ## Tests ausführen
 
 ```bash
 uv run pytest tests/ -v
 ```
 
-Alle 35 Tests sollten grün sein.
+Alle 64 Tests sollten grün sein.
+
+## Code formatieren (optional)
+
+```bash
+uv run ruff format
+```
+
+Ruff ist als Dev-Werkzeug in `pyproject.toml` konfiguriert (Zeilenlänge 100).
 
 ---
 
@@ -146,16 +200,23 @@ rechnungshof/
 │   ├── data_loader.py   # Daten laden und normalisieren
 │   └── filters.py       # Filterlogik
 ├── extractor/
-│   ├── extractor.py     # CLI-Einstiegspunkt
-│   └── patterns.py      # Regex-Patterns
+│   ├── extractor.py     # CLI-Einstiegspunkt (Referenzen + Metadaten)
+│   ├── patterns.py      # Regex-Patterns für Kapitel/Titel
+│   └── metadata.py      # Kopf-Metadaten (Datum, Absender, Ressort)
+├── powerbi/
+│   └── export_powerbi.py # Flacher CSV-Export für Power BI
 ├── tests/
 │   ├── test_data_loader.py
 │   ├── test_extractor.py
-│   └── test_filters.py
+│   ├── test_filters.py
+│   ├── test_metadata.py
+│   └── test_powerbi_export.py
 ├── data/
 │   ├── extractions.csv          # Extraktions-Output (137 PDFs)
+│   ├── dokumente.csv            # Dokument-Metadaten + Relevanz (1 Zeile/PDF)
+│   ├── powerbi_export.csv       # Flacher Power-BI-Export
 │   └── sample_extractions.csv   # Synthetische Beispieldaten
 ├── docs/                        # Dokumentation
-├── pyproject.toml               # Abhängigkeiten
+├── pyproject.toml               # Abhängigkeiten + Ruff-Konfiguration
 └── uv.lock                      # Gepinnte Versionen
 ```

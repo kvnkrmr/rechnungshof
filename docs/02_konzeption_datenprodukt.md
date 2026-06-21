@@ -70,7 +70,7 @@ Streamlit's `@st.cache_data` Decorator verhindert, dass die Datendateien bei jed
 - **Export**: Download der gefilterten Ergebnistabelle als CSV oder Excel
 
 ### Mittelfristig
-- **Power BI Datenprodukt**: Zusätzliche `.pbix`-Datei mit denselben Daten für Nutzende, die Power BI bevorzugen — ermöglicht erweiterte Drill-Down-Visualisierungen und das Einbetten in bestehende Dashboards des Rechnungshofs
+- **Power BI Datenprodukt** (prototypisch umgesetzt): Ein flacher CSV-Export (`powerbi/export_powerbi.py` → `data/powerbi_export.csv`) liefert dieselben Daten und dieselbe Verknüpfungslogik für Nutzende, die Power BI bevorzugen oder den Bericht in bestehende Dashboards des Rechnungshofs einbetten möchten. Eine `.pbix` lässt sich nur mit Power BI Desktop erzeugen; die Aufbauanleitung dazu steht in [06_powerbi_anleitung.md](06_powerbi_anleitung.md). Power BI ermöglicht erweiterte Drill-Down-Visualisierungen.
 - **Umgekehrte Suche**: Ausgehend von einer Roten Nummer alle referenzierten Titel anzeigen
 - **Kapitel-Drilldown**: Hierarchische Navigation von Einzelplan → Kapitel → Titel → Rote Nummern
 - **Heatmap**: Visualisierung welche Titel besonders häufig Gegenstand von Hauptausschuss-Vorgängen sind

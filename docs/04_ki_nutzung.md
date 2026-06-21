@@ -4,9 +4,10 @@
 
 | Tool | Version | Einsatzbereich |
 |---|---|---|
-| **Claude Code** (Anthropic) | claude-sonnet-4-6 | Konzeption, Implementierung, Dokumentation |
+| **Claude Code** (Anthropic) | claude-sonnet-4-6 | Erstsession: Konzeption, Extractor, App, Review |
+| **Claude Code** (Anthropic) | claude-opus-4-8 | Folgesession: Power-BI-Export, Metadaten, Relevanz |
 
-Es wurden keine weiteren KI-Tools verwendet. Die gesamte Entwicklung erfolgte in einer einzigen Claude-Code-Session im Terminal, ausgeführt vom Bewerber auf dem lokalen Rechner.
+Es wurden keine weiteren KI-Tools verwendet. Die Entwicklung erfolgte in zwei Claude-Code-Sessions im Terminal, ausgeführt vom Bewerber auf dem lokalen Rechner.
 
 ---
 
@@ -114,6 +115,41 @@ Es wurden keine weiteren KI-Tools verwendet. Die gesamte Entwicklung erfolgte in
 
 ---
 
+### Phase 8: Power-BI-Datenprodukt (ca. 30 Min., Folgesession)
+
+**Vorgehen:** Brainstorming zum Aufgabenteil 2b, anschließend Implementierung.
+
+**KI-Beitrag:**
+- Realitäts-Check: echte `.pbix` auf Linux nicht erzeugbar → Export-Skript + Bauanleitung
+- `powerbi/export_powerbi.py`: flache CSV (1 Zeile pro Rote-Nummer×Titel, Soll als Jahres-Spalten), Verknüpfungslogik identisch zur App
+- 7 Tests (Grain, Soll-Pivot, Cross-Product-Ausschluss, App-Konsistenz), Aufbauanleitung `06_powerbi_anleitung.md`
+
+**Menschliche Entscheidungen:** Export-Skript statt `.pbix`, flache Tabelle statt Star-Schema.
+
+---
+
+### Phase 9: Metadaten-Extraktion und Haushaltsrelevanz (ca. 45 Min., Folgesession)
+
+**Vorgehen:** Brainstorming mit Scope-Auswahl (Mehrfachauswahl), dann Implementierung.
+
+**KI-Beitrag:**
+- Empirische Analyse der PDF-Köpfe (Datums- und Absenderformate, E-Mail-Domains) an Stichproben
+- `extractor/metadata.py`: Berichtsdatum (numerisch + ausgeschrieben → ISO), Absender (inkl. umgebrochener Zeilen), Ressort-Kürzel; zweite Ausgabe `dokumente.csv` mit Haushaltsrelevanz-Flag
+- Integration in App-Treffertabelle und Power-BI-Export
+- 19 Metadaten-Tests + 3 Join-Tests; Rausch-Filterung (`Stand:`, reine Seitenzahlen)
+
+**Menschliche Entscheidungen:** Auswahl der Features (Metadaten + Relevanz-Flag), Integration in App + Power BI, konservative Relevanz-Heuristik.
+
+---
+
+### Phase 10: Werkzeuge und Doku-Pflege (ca. 10 Min., Folgesession)
+
+**KI-Beitrag:** Ruff-Konfiguration in `pyproject.toml` (`uv run ruff format`); Aktualisierung aller betroffenen Dokumentationsdateien.
+
+**Menschliche Entscheidungen:** Wunsch nach Ruff; keine automatische Umformatierung des Bestands.
+
+---
+
 ## Gesamtaufwand
 
 | Phase | Zeit |
@@ -125,7 +161,10 @@ Es wurden keine weiteren KI-Tools verwendet. Die gesamte Entwicklung erfolgte in
 | Dokumentation | ~20 Min. |
 | Code-Review und Fehlerbehebung | ~30 Min. |
 | Mehrjahres-Haushaltsdaten | ~30 Min. |
-| **Gesamt** | **~3,5 Stunden** |
+| Power-BI-Datenprodukt (Folgesession) | ~30 Min. |
+| Metadaten + Haushaltsrelevanz (Folgesession) | ~45 Min. |
+| Werkzeuge und Doku-Pflege (Folgesession) | ~10 Min. |
+| **Gesamt** | **~5 Stunden** |
 
 ---
 

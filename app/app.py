@@ -4,7 +4,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).parent))
-from data_loader import load_extractions, load_haushalt, get_titel_list, EXTRACTIONS_CSV
+from data_loader import (
+    load_extractions, load_haushalt, load_dokumente, get_titel_list, EXTRACTIONS_CSV,
+)
 from filters import get_rote_nummern_for_titel, get_budget_for_titel, extract_rn_id
 
 ALLE_PLAENE = "Alle (2020–2025)"
@@ -25,10 +27,13 @@ def load_data():
     )
     extractions = load_extractions(extractions_path)
     haushalt = load_haushalt()
-    return extractions, haushalt
+    dokumente = load_dokumente()
+    return extractions, haushalt, dokumente
 
 
-extractions, haushalt = load_data()
+extractions, haushalt, dokumente = load_data()
+# Schneller Metadaten-Lookup je Dokument-Dateiname.
+dok_meta = dokumente.set_index("Dokument") if not dokumente.empty else dokumente
 
 # --- Sidebar ---
 st.sidebar.title("Haushaltstitel auswählen")
@@ -114,15 +119,28 @@ else:
     st.metric("Gefundene Rote Nummern", len(grouped))
     st.divider()
 
+    def _meta(dokument: str) -> tuple[str, str]:
+        """(Berichtsdatum, Ressort_Kuerzel) für ein Dokument, leer wenn unbekannt."""
+        if not dokumente.empty and dokument in dok_meta.index:
+            r = dok_meta.loc[dokument]
+            return r["Berichtsdatum"] or "—", r["Ressort_Kuerzel"] or "—"
+        return "—", "—"
+
+    head = st.columns([2.5, 1.5, 1.3, 1.5, 1])
+    for c, label in zip(head, ["Rote Nummer", "Berichtsdatum", "Ressort", "Seite(n)", ""]):
+        c.caption(label)
+
     for _, row in grouped.iterrows():
         pdf_path = PDF_DIR / Path(row["Pfad"]).name
-        col1, col2, col3, col4 = st.columns([3, 1, 2, 1])
+        datum, ressort = _meta(pdf_path.name)
+        col1, col2, col3, col4, col5 = st.columns([2.5, 1.5, 1.3, 1.5, 1])
         col1.write(f"**{row['Rote Nummer']}**")
-        col2.write(row["Wahlperiode"])
-        col3.write(f"Seite(n): {row['Seiten']}")
+        col2.write(datum)
+        col3.write(ressort)
+        col4.write(row["Seiten"])
         if pdf_path.exists():
             with open(pdf_path, "rb") as f:
-                col4.download_button(
+                col5.download_button(
                     label="PDF ↓",
                     data=f,
                     file_name=pdf_path.name,
@@ -130,4 +148,4 @@ else:
                     key=row["Rote Nummer"],
                 )
         else:
-            col4.write("—")
+            col5.write("—")

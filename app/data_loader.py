@@ -7,6 +7,12 @@ _HAUSHALT_DIR = _ROOT / "rote_nummern_datengrundlage" / "Haushaltsdaten"
 # Kept for backward-compatible imports; the 2024/25 plan in long-CSV form.
 HAUSHALT_CSV = _HAUSHALT_DIR / "csv-opendata_doppelhaushalt_2024_2025.csv"
 EXTRACTIONS_CSV = _ROOT / "data" / "extractions.csv"
+DOKUMENTE_CSV = _ROOT / "data" / "dokumente.csv"
+
+_DOKUMENTE_COLS = [
+    "Dokument", "Rote_Nummer", "Wahlperiode", "Berichtsdatum", "Absender",
+    "Ressort_Kuerzel", "Seitenzahl", "Anzahl_Titelreferenzen", "Haushaltsrelevant",
+]
 
 # Columns the app relies on, in the unified long format.
 _HAUSHALT_COLS = [
@@ -19,6 +25,14 @@ def load_extractions(path: Path = EXTRACTIONS_CSV) -> pd.DataFrame:
     df = pd.read_csv(path, dtype={"Nummer": str, "Seite": int})
     df["Nummer"] = df["Nummer"].str.strip()
     return df
+
+
+def load_dokumente(path: Path = DOKUMENTE_CSV) -> pd.DataFrame:
+    """Lädt die Dokument-Metadaten (Berichtsdatum, Ressort, Relevanz). Liefert einen
+    leeren DataFrame mit allen Spalten, falls die Datei (noch) nicht existiert."""
+    if not path.exists():
+        return pd.DataFrame(columns=_DOKUMENTE_COLS)
+    return pd.read_csv(path, dtype=str).fillna("")
 
 
 def _read_long_csv(path: Path) -> pd.DataFrame:
