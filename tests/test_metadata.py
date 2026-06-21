@@ -8,6 +8,7 @@ from metadata import extract_metadata, _parse_datum  # noqa: E402
 
 # --- Datum ---
 
+
 def test_datum_numerisch():
     assert _parse_datum("04.03.2022 9020 2368") == "2022-03-04"
 
@@ -45,23 +46,32 @@ def test_extract_datum_stand_fallback():
 
 # --- Absender ---
 
+
 def test_absender_senat_einzeilig():
     text = "Senatsverwaltung für Finanzen Berlin, den 04.03.2022\nII B – H 1120"
     assert extract_metadata(text)["absender"] == "Senatsverwaltung für Finanzen"
 
 
 def test_absender_senat_umgebrochen():
-    text = ("Senatsverwaltung für Umwelt, Mobilität, Berlin, den 30.11.2022\n"
-            "Verbraucher- und Klimaschutz\n- IV C3-Pe - Telefon")
-    assert extract_metadata(text)["absender"] == \
-        "Senatsverwaltung für Umwelt, Mobilität, Verbraucher- und Klimaschutz"
+    text = (
+        "Senatsverwaltung für Umwelt, Mobilität, Berlin, den 30.11.2022\n"
+        "Verbraucher- und Klimaschutz\n- IV C3-Pe - Telefon"
+    )
+    assert (
+        extract_metadata(text)["absender"]
+        == "Senatsverwaltung für Umwelt, Mobilität, Verbraucher- und Klimaschutz"
+    )
 
 
 def test_absender_umbruch_schneidet_telefon_ab():
-    text = ("Senatsverwaltung für Gesundheit, Berlin, den 16. November 2021\n"
-            "Pflege und Gleichstellung Tel.: 9028 2196")
-    assert extract_metadata(text)["absender"] == \
-        "Senatsverwaltung für Gesundheit, Pflege und Gleichstellung"
+    text = (
+        "Senatsverwaltung für Gesundheit, Berlin, den 16. November 2021\n"
+        "Pflege und Gleichstellung Tel.: 9028 2196"
+    )
+    assert (
+        extract_metadata(text)["absender"]
+        == "Senatsverwaltung für Gesundheit, Pflege und Gleichstellung"
+    )
 
 
 def test_absender_bezirksamt():
@@ -84,6 +94,7 @@ def test_absender_reine_seitenzahl_ist_leer():
 
 
 # --- Ressort-Kürzel ---
+
 
 def test_ressort_kuerzel_aus_mail():
     text = "Kopf\nThomas.Petersen@SenUMVK.berlin.de"

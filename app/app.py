@@ -5,7 +5,11 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).parent))
 from data_loader import (
-    load_extractions, load_haushalt, load_dokumente, get_titel_list, EXTRACTIONS_CSV,
+    load_extractions,
+    load_haushalt,
+    load_dokumente,
+    get_titel_list,
+    EXTRACTIONS_CSV,
 )
 from filters import get_rote_nummern_for_titel, get_budget_for_titel, extract_rn_id
 
@@ -22,8 +26,10 @@ PDF_DIR = Path(__file__).parent.parent / "rote_nummern_datengrundlage" / "Rote N
 
 @st.cache_data
 def load_data():
-    extractions_path = EXTRACTIONS_CSV if EXTRACTIONS_CSV.exists() else (
-        Path(__file__).parent.parent / "data" / "sample_extractions.csv"
+    extractions_path = (
+        EXTRACTIONS_CSV
+        if EXTRACTIONS_CSV.exists()
+        else (Path(__file__).parent.parent / "data" / "sample_extractions.csv")
     )
     extractions = load_extractions(extractions_path)
     haushalt = load_haushalt()
@@ -72,9 +78,7 @@ def _format_titel(i: int) -> str:
     return f"Kap. {r['Kapitel']} / Titel {r['Titel']} — {bez[:60]}"
 
 
-selected_idx = st.sidebar.selectbox(
-    "Titel", filtered_titel.index, format_func=_format_titel
-)
+selected_idx = st.sidebar.selectbox("Titel", filtered_titel.index, format_func=_format_titel)
 selected_row = filtered_titel.iloc[selected_idx]
 selected_kapitel_nr = selected_row["Kapitel"]
 selected_titel_nr = selected_row["Titel"]
@@ -112,8 +116,10 @@ else:
         .rename(columns={"Seite": "Seiten"})
     )
     grouped["Rote Nummer"] = grouped["Pfad"].apply(extract_rn_id)
-    grouped["Wahlperiode"] = grouped["Rote Nummer"].str.extract(r"h(\d+)-")[0].apply(
-        lambda x: f"WP {x}" if pd.notna(x) else "—"
+    grouped["Wahlperiode"] = (
+        grouped["Rote Nummer"]
+        .str.extract(r"h(\d+)-")[0]
+        .apply(lambda x: f"WP {x}" if pd.notna(x) else "—")
     )
 
     st.metric("Gefundene Rote Nummern", len(grouped))

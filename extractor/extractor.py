@@ -38,12 +38,14 @@ def extract_pdf(pdf_path: Path, base_dir: Path) -> tuple[list[dict], dict]:
                 if page_num == 1:
                     first_page_text = text
                 for merkmal, nummer in extract_from_page(text):
-                    rows.append({
-                        "Pfad": str(rel_path),
-                        "Seite": page_num,
-                        "Merkmal": merkmal,
-                        "Nummer": nummer,
-                    })
+                    rows.append(
+                        {
+                            "Pfad": str(rel_path),
+                            "Seite": page_num,
+                            "Merkmal": merkmal,
+                            "Nummer": nummer,
+                        }
+                    )
     except Exception as e:
         print(f"Warning: could not process {pdf_path.name}: {e}", file=sys.stderr)
 
@@ -69,8 +71,11 @@ def main() -> None:
     )
     parser.add_argument("pdf_dir", type=Path, help="Directory containing PDF files")
     parser.add_argument(
-        "-o", "--output", type=Path, default=Path("extractions.csv"),
-        help="Output CSV for references (default: extractions.csv)"
+        "-o",
+        "--output",
+        type=Path,
+        default=Path("extractions.csv"),
+        help="Output CSV for references (default: extractions.csv)",
     )
     args = parser.parse_args()
 
@@ -97,8 +102,15 @@ def main() -> None:
 
     dok_path = args.output.parent / "dokumente.csv"
     dok_fields = [
-        "Dokument", "Rote_Nummer", "Wahlperiode", "Berichtsdatum", "Absender",
-        "Ressort_Kuerzel", "Seitenzahl", "Anzahl_Titelreferenzen", "Haushaltsrelevant",
+        "Dokument",
+        "Rote_Nummer",
+        "Wahlperiode",
+        "Berichtsdatum",
+        "Absender",
+        "Ressort_Kuerzel",
+        "Seitenzahl",
+        "Anzahl_Titelreferenzen",
+        "Haushaltsrelevant",
     ]
     # utf-8-sig: BOM, damit Excel/Power BI Umlaute korrekt erkennt.
     with open(dok_path, "w", newline="", encoding="utf-8-sig") as f:

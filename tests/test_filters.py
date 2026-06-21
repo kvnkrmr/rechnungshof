@@ -13,42 +13,63 @@ def sample_extractions():
     # h19-0250 references Kapitel 1024 + Titel 89360, and Kapitel 1140 + Titel 68356.
     # h19-9999 references Titel 68235 but under a DIFFERENT Kapitel (3300) — must not
     # bleed into the 0730/68235 result.
-    return pd.DataFrame({
-        "Pfad": [
-            "h19-0089.G-v.pdf", "h19-0089.G-v.pdf",
-            "h19-0250-v.pdf", "h19-0250-v.pdf", "h19-0250-v.pdf", "h19-0250-v.pdf",
-            "h19-9999-v.pdf", "h19-9999-v.pdf",
-        ],
-        "Seite": [2, 2, 1, 1, 3, 3, 1, 1],
-        "Merkmal": [
-            "Kapitel", "Titel",
-            "Kapitel", "Titel", "Kapitel", "Titel",
-            "Kapitel", "Titel",
-        ],
-        "Nummer": [
-            "0730", "68235",
-            "1024", "89360", "1140", "68356",
-            "3300", "68235",
-        ],
-    })
+    return pd.DataFrame(
+        {
+            "Pfad": [
+                "h19-0089.G-v.pdf",
+                "h19-0089.G-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-9999-v.pdf",
+                "h19-9999-v.pdf",
+            ],
+            "Seite": [2, 2, 1, 1, 3, 3, 1, 1],
+            "Merkmal": [
+                "Kapitel",
+                "Titel",
+                "Kapitel",
+                "Titel",
+                "Kapitel",
+                "Titel",
+                "Kapitel",
+                "Titel",
+            ],
+            "Nummer": [
+                "0730",
+                "68235",
+                "1024",
+                "89360",
+                "1140",
+                "68356",
+                "3300",
+                "68235",
+            ],
+        }
+    )
 
 
 @pytest.fixture
 def sample_haushalt():
     # Titel 68235 exists in TWO Kapitel (0730 and 3300) with different budgets,
     # so the composite key must disambiguate.
-    return pd.DataFrame({
-        "Titel": ["68235", "89360", "68356", "68235"],
-        "Titelbezeichnung": [
-            "Zuschuss an Verkehr", "Zuschuss FC Union",
-            "Öffentl. Beschäftigung", "Anderer Zweck",
-        ],
-        "Kapitel": ["0730", "1024", "1140", "3300"],
-        "Kapitelbezeichnung": ["Verkehr", "Bildung Zentral", "Arbeit", "Wissenschaft"],
-        "Einzelplanbezeichnung": ["SenUMVK", "SenBJF", "SenAS", "SenWGP"],
-        "Jahr": ["2024", "2024", "2024", "2024"],
-        "Betrag": [1000000, 500000, 200000, 7000000],
-    })
+    return pd.DataFrame(
+        {
+            "Titel": ["68235", "89360", "68356", "68235"],
+            "Titelbezeichnung": [
+                "Zuschuss an Verkehr",
+                "Zuschuss FC Union",
+                "Öffentl. Beschäftigung",
+                "Anderer Zweck",
+            ],
+            "Kapitel": ["0730", "1024", "1140", "3300"],
+            "Kapitelbezeichnung": ["Verkehr", "Bildung Zentral", "Arbeit", "Wissenschaft"],
+            "Einzelplanbezeichnung": ["SenUMVK", "SenBJF", "SenAS", "SenWGP"],
+            "Jahr": ["2024", "2024", "2024", "2024"],
+            "Betrag": [1000000, 500000, 200000, 7000000],
+        }
+    )
 
 
 def test_get_rote_nummern_finds_match_for_correct_kapitel(sample_extractions):

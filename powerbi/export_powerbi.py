@@ -55,7 +55,8 @@ def build_export(
 
     # Soll je (Kapitel, Titel, Jahr) -> pivot auf Jahres-Spalten.
     soll = (
-        haushalt.groupby(["Kapitel", "Titel", "Jahr"])["Betrag"].sum()
+        haushalt.groupby(["Kapitel", "Titel", "Jahr"])["Betrag"]
+        .sum()
         .unstack("Jahr", fill_value=0)
         .reindex(columns=years, fill_value=0)
     )
@@ -87,27 +88,38 @@ def build_export(
                 info = info_lookup.get((kapitel, titel))
                 if info is None:
                     continue  # kein realer Haushaltstitel -> kein Treffer
-                rows.append({
-                    "Rote_Nummer": rn_id,
-                    "Dokument": dok_name,
-                    "Wahlperiode": wp,
-                    "Berichtsdatum": meta["Berichtsdatum"],
-                    "Absender": meta["Absender"],
-                    "Ressort_Kuerzel": meta["Ressort_Kuerzel"],
-                    "Seiten": pages,
-                    "Kapitel": kapitel,
-                    "Kapitelbezeichnung": info["Kapitelbezeichnung"],
-                    "Titel": titel,
-                    "Titelbezeichnung": info["Titelbezeichnung"],
-                    "Einzelplanbezeichnung": info["Einzelplanbezeichnung"],
-                    **{c: info[c] for c in soll_cols},
-                })
+                rows.append(
+                    {
+                        "Rote_Nummer": rn_id,
+                        "Dokument": dok_name,
+                        "Wahlperiode": wp,
+                        "Berichtsdatum": meta["Berichtsdatum"],
+                        "Absender": meta["Absender"],
+                        "Ressort_Kuerzel": meta["Ressort_Kuerzel"],
+                        "Seiten": pages,
+                        "Kapitel": kapitel,
+                        "Kapitelbezeichnung": info["Kapitelbezeichnung"],
+                        "Titel": titel,
+                        "Titelbezeichnung": info["Titelbezeichnung"],
+                        "Einzelplanbezeichnung": info["Einzelplanbezeichnung"],
+                        **{c: info[c] for c in soll_cols},
+                    }
+                )
 
     columns = [
-        "Rote_Nummer", "Dokument", "Wahlperiode", "Berichtsdatum", "Absender",
-        "Ressort_Kuerzel", "Seiten",
-        "Kapitel", "Kapitelbezeichnung", "Titel", "Titelbezeichnung",
-        "Einzelplanbezeichnung", *soll_cols,
+        "Rote_Nummer",
+        "Dokument",
+        "Wahlperiode",
+        "Berichtsdatum",
+        "Absender",
+        "Ressort_Kuerzel",
+        "Seiten",
+        "Kapitel",
+        "Kapitelbezeichnung",
+        "Titel",
+        "Titelbezeichnung",
+        "Einzelplanbezeichnung",
+        *soll_cols,
     ]
     df = pd.DataFrame(rows, columns=columns)
     return df.sort_values(["Kapitel", "Titel", "Rote_Nummer"]).reset_index(drop=True)
@@ -118,11 +130,17 @@ def main() -> None:
         description="Export Rote-Nummern-zu-Titel-Verknüpfungen als flache CSV für Power BI."
     )
     parser.add_argument(
-        "-e", "--extractions", type=Path, default=EXTRACTIONS_CSV,
+        "-e",
+        "--extractions",
+        type=Path,
+        default=EXTRACTIONS_CSV,
         help=f"Extraktions-CSV (Standard: {EXTRACTIONS_CSV})",
     )
     parser.add_argument(
-        "-o", "--output", type=Path, default=DEFAULT_OUTPUT,
+        "-o",
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT,
         help=f"Ausgabe-CSV (Standard: {DEFAULT_OUTPUT})",
     )
     args = parser.parse_args()

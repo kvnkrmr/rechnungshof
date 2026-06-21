@@ -16,40 +16,64 @@ def sample_extractions():
     # h19-0250 nennt Kapitel {1024, 1140} und Titel {89360, 68356}. Nur die real
     # existierenden Paare (1024,89360) und (1140,68356) dürfen entstehen — die
     # Kreuzprodukt-Kombinationen (1024,68356)/(1140,89360) sind keine echten Titel.
-    return pd.DataFrame({
-        "Pfad": [
-            "h19-0089.G-v.pdf", "h19-0089.G-v.pdf",
-            "h19-0250-v.pdf", "h19-0250-v.pdf", "h19-0250-v.pdf", "h19-0250-v.pdf",
-            "h19-9999-v.pdf", "h19-9999-v.pdf",
-        ],
-        "Seite": [2, 2, 1, 1, 3, 3, 1, 1],
-        "Merkmal": [
-            "Kapitel", "Titel",
-            "Kapitel", "Titel", "Kapitel", "Titel",
-            "Kapitel", "Titel",
-        ],
-        "Nummer": [
-            "0730", "68235",
-            "1024", "89360", "1140", "68356",
-            "3300", "68235",
-        ],
-    })
+    return pd.DataFrame(
+        {
+            "Pfad": [
+                "h19-0089.G-v.pdf",
+                "h19-0089.G-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-0250-v.pdf",
+                "h19-9999-v.pdf",
+                "h19-9999-v.pdf",
+            ],
+            "Seite": [2, 2, 1, 1, 3, 3, 1, 1],
+            "Merkmal": [
+                "Kapitel",
+                "Titel",
+                "Kapitel",
+                "Titel",
+                "Kapitel",
+                "Titel",
+                "Kapitel",
+                "Titel",
+            ],
+            "Nummer": [
+                "0730",
+                "68235",
+                "1024",
+                "89360",
+                "1140",
+                "68356",
+                "3300",
+                "68235",
+            ],
+        }
+    )
 
 
 @pytest.fixture
 def sample_haushalt():
     # (0730,68235) mit zwei Jahren; (1024,89360) nur 2024 -> Soll_2025 muss 0 sein.
     # Titel 68235 in zwei Kapiteln (0730/3300) => zusammengesetzter Schlüssel nötig.
-    return pd.DataFrame({
-        "Kapitel": ["0730", "0730", "1024", "1140", "3300"],
-        "Titel": ["68235", "68235", "89360", "68356", "68235"],
-        "Kapitelbezeichnung": ["Verkehr", "Verkehr", "Bildung", "Arbeit", "Wissenschaft"],
-        "Titelbezeichnung": ["Zuschuss Verkehr", "Zuschuss Verkehr", "Zuschuss FC Union",
-                             "Beschäftigung", "Anderer Zweck"],
-        "Einzelplanbezeichnung": ["SenUMVK", "SenUMVK", "SenBJF", "SenAS", "SenWGP"],
-        "Jahr": ["2024", "2025", "2024", "2024", "2024"],
-        "Betrag": [1000000, 1100000, 500000, 200000, 7000000],
-    })
+    return pd.DataFrame(
+        {
+            "Kapitel": ["0730", "0730", "1024", "1140", "3300"],
+            "Titel": ["68235", "68235", "89360", "68356", "68235"],
+            "Kapitelbezeichnung": ["Verkehr", "Verkehr", "Bildung", "Arbeit", "Wissenschaft"],
+            "Titelbezeichnung": [
+                "Zuschuss Verkehr",
+                "Zuschuss Verkehr",
+                "Zuschuss FC Union",
+                "Beschäftigung",
+                "Anderer Zweck",
+            ],
+            "Einzelplanbezeichnung": ["SenUMVK", "SenUMVK", "SenBJF", "SenAS", "SenWGP"],
+            "Jahr": ["2024", "2025", "2024", "2024", "2024"],
+            "Betrag": [1000000, 1100000, 500000, 200000, 7000000],
+        }
+    )
 
 
 def test_grain_one_row_per_rn_kapitel_titel(sample_extractions, sample_haushalt):
@@ -96,12 +120,14 @@ def test_metadata_columns(sample_extractions, sample_haushalt):
 
 @pytest.fixture
 def sample_dokumente():
-    return pd.DataFrame({
-        "Dokument": ["h19-0089.G-v.pdf", "h19-0250-v.pdf"],
-        "Berichtsdatum": ["2022-11-30", "2022-04-20"],
-        "Absender": ["Senatsverwaltung für Umwelt", "Senatsverwaltung für Finanzen"],
-        "Ressort_Kuerzel": ["SENUMVK", "SENFIN"],
-    })
+    return pd.DataFrame(
+        {
+            "Dokument": ["h19-0089.G-v.pdf", "h19-0250-v.pdf"],
+            "Berichtsdatum": ["2022-11-30", "2022-04-20"],
+            "Absender": ["Senatsverwaltung für Umwelt", "Senatsverwaltung für Finanzen"],
+            "Ressort_Kuerzel": ["SENUMVK", "SENFIN"],
+        }
+    )
 
 
 def test_metadata_joined_when_provided(sample_extractions, sample_haushalt, sample_dokumente):
@@ -135,7 +161,5 @@ def test_consistency_with_app_linkage(sample_extractions, sample_haushalt):
             Path(p).name
             for p in get_rote_nummern_for_titel(sample_extractions, kapitel, titel)["Pfad"]
         }
-        export_docs = set(
-            df[(df["Kapitel"] == kapitel) & (df["Titel"] == titel)]["Dokument"]
-        )
+        export_docs = set(df[(df["Kapitel"] == kapitel) & (df["Titel"] == titel)]["Dokument"])
         assert app_docs == export_docs

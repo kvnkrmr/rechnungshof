@@ -9,9 +9,19 @@ Angaben bleiben leer.
 import re
 
 _MONATE = {
-    "januar": 1, "februar": 2, "märz": 3, "maerz": 3, "april": 4, "mai": 5,
-    "juni": 6, "juli": 7, "august": 8, "september": 9, "oktober": 10,
-    "november": 11, "dezember": 12,
+    "januar": 1,
+    "februar": 2,
+    "märz": 3,
+    "maerz": 3,
+    "april": 4,
+    "mai": 5,
+    "juni": 6,
+    "juli": 7,
+    "august": 8,
+    "september": 9,
+    "oktober": 10,
+    "november": 11,
+    "dezember": 12,
 }
 
 _DATUM_NUM = re.compile(r"\b(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})\b")
@@ -43,7 +53,7 @@ def _extract_datum(text: str) -> str:
     for anker in ("Berlin, den", "Stand:"):
         idx = text.find(anker)
         if idx != -1:
-            datum = _parse_datum(text[idx + len(anker): idx + len(anker) + 40])
+            datum = _parse_datum(text[idx + len(anker) : idx + len(anker) + 40])
             if datum:
                 return datum
     return _parse_datum(text[:500])

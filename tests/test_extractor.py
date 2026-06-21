@@ -74,6 +74,7 @@ def test_deduplication_within_page():
 def test_integration_h19_0089g():
     """h19-0089.G-v.pdf enthält Kapitel 0730 und Titel 68235 auf Seite 3."""
     import pdfplumber
+
     pdf_path = PDF_DIR / "h19-0089.G-v.pdf"
     if not pdf_path.exists():
         pytest.skip("PDF not available")

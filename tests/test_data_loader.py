@@ -31,8 +31,16 @@ def test_load_extractions_row_count():
 
 
 def test_load_haushalt_columns(haushalt):
-    for col in ["Kapitel", "Titel", "Titelbezeichnung", "Kapitelbezeichnung",
-                "Einzelplanbezeichnung", "Jahr", "Betrag", "Haushaltsplan"]:
+    for col in [
+        "Kapitel",
+        "Titel",
+        "Titelbezeichnung",
+        "Kapitelbezeichnung",
+        "Einzelplanbezeichnung",
+        "Jahr",
+        "Betrag",
+        "Haushaltsplan",
+    ]:
         assert col in haushalt.columns, f"Missing column: {col}"
 
 
@@ -81,7 +89,13 @@ def test_get_titel_list_keeps_repeated_titel_numbers(haushalt):
 
 def test_get_titel_list_columns(haushalt):
     titel_list = get_titel_list(haushalt)
-    for col in ["Titel", "Titelbezeichnung", "Kapitel", "Kapitelbezeichnung", "Einzelplanbezeichnung"]:
+    for col in [
+        "Titel",
+        "Titelbezeichnung",
+        "Kapitel",
+        "Kapitelbezeichnung",
+        "Einzelplanbezeichnung",
+    ]:
         assert col in titel_list.columns
 
 

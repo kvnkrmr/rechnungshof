@@ -1,9 +1,9 @@
 import re
 from typing import List, Tuple
 
-KAPITEL_RE = re.compile(r'\bKapitel\s+(\d{3,4})\b', re.IGNORECASE)
-EINZEL_KAP_RE = re.compile(r'\bEinzelplan[/-]Kapitel\s+\d+[/-](\d{3,4})\b', re.IGNORECASE)
-TITEL_RE = re.compile(r'\bTitel\s+(\d{5})((?:[/]\d{5})*)', re.IGNORECASE)
+KAPITEL_RE = re.compile(r"\bKapitel\s+(\d{3,4})\b", re.IGNORECASE)
+EINZEL_KAP_RE = re.compile(r"\bEinzelplan[/-]Kapitel\s+\d+[/-](\d{3,4})\b", re.IGNORECASE)
+TITEL_RE = re.compile(r"\bTitel\s+(\d{5})((?:[/]\d{5})*)", re.IGNORECASE)
 
 
 def extract_from_page(text: str) -> List[Tuple[str, str]]:

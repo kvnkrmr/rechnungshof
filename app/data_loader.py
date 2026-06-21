@@ -10,14 +10,26 @@ EXTRACTIONS_CSV = _ROOT / "data" / "extractions.csv"
 DOKUMENTE_CSV = _ROOT / "data" / "dokumente.csv"
 
 _DOKUMENTE_COLS = [
-    "Dokument", "Rote_Nummer", "Wahlperiode", "Berichtsdatum", "Absender",
-    "Ressort_Kuerzel", "Seitenzahl", "Anzahl_Titelreferenzen", "Haushaltsrelevant",
+    "Dokument",
+    "Rote_Nummer",
+    "Wahlperiode",
+    "Berichtsdatum",
+    "Absender",
+    "Ressort_Kuerzel",
+    "Seitenzahl",
+    "Anzahl_Titelreferenzen",
+    "Haushaltsrelevant",
 ]
 
 # Columns the app relies on, in the unified long format.
 _HAUSHALT_COLS = [
-    "Kapitel", "Kapitelbezeichnung", "Einzelplanbezeichnung",
-    "Titel", "Titelbezeichnung", "Jahr", "Betrag",
+    "Kapitel",
+    "Kapitelbezeichnung",
+    "Einzelplanbezeichnung",
+    "Titel",
+    "Titelbezeichnung",
+    "Jahr",
+    "Betrag",
 ]
 
 
@@ -52,7 +64,13 @@ def _read_wide_xlsx(path: Path) -> pd.DataFrame:
     Unpivot the two amount columns into long (Jahr, Betrag) rows."""
     df = pd.read_excel(path, dtype=str)
     ansatz_cols = {c: c.split()[1] for c in df.columns if c.startswith("Ansatz")}
-    id_cols = ["Kapitel", "Kapitelbezeichnung", "Einzelplanbezeichnung", "Titel", "Titelbezeichnung"]
+    id_cols = [
+        "Kapitel",
+        "Kapitelbezeichnung",
+        "Einzelplanbezeichnung",
+        "Titel",
+        "Titelbezeichnung",
+    ]
     long = df.melt(
         id_vars=id_cols,
         value_vars=list(ansatz_cols),
