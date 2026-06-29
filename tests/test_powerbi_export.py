@@ -7,8 +7,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent / "app"))
 sys.path.insert(0, str(Path(__file__).parent.parent / "powerbi"))
 
-from filters import get_rote_nummern_for_titel  # noqa: E402
 from export_powerbi import build_export  # noqa: E402
+from filters import get_rote_nummern_for_titel  # noqa: E402
 
 
 @pytest.fixture

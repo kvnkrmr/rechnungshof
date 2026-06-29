@@ -5,9 +5,8 @@ import sys
 from pathlib import Path
 
 import pdfplumber
-
-from patterns import extract_from_page
 from metadata import extract_metadata
+from patterns import extract_from_page
 
 _WP_RE = re.compile(r"h(\d+)-")
 

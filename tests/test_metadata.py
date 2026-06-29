@@ -3,8 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "extractor"))
 
-from metadata import extract_metadata, _parse_datum  # noqa: E402
-
+from metadata import _parse_datum, extract_metadata  # noqa: E402
 
 # --- Datum ---
 

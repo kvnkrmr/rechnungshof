@@ -1,17 +1,18 @@
-import streamlit as st
-import pandas as pd
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent))
 from data_loader import (
+    EXTRACTIONS_CSV,
+    get_titel_list,
+    load_dokumente,
     load_extractions,
     load_haushalt,
-    load_dokumente,
-    get_titel_list,
-    EXTRACTIONS_CSV,
 )
-from filters import get_rote_nummern_for_titel, get_budget_for_titel, extract_rn_id
+from filters import extract_rn_id, get_budget_for_titel, get_rote_nummern_for_titel
 
 ALLE_PLAENE = "Alle (2020–2025)"
 

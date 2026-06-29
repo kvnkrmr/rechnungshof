@@ -1,6 +1,7 @@
-import pytest
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "extractor"))
 from patterns import extract_from_page

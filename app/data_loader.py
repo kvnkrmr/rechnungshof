@@ -1,5 +1,6 @@
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 _ROOT = Path(__file__).parent.parent
 _HAUSHALT_DIR = _ROOT / "rote_nummern_datengrundlage" / "Haushaltsdaten"

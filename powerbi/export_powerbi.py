@@ -17,7 +17,12 @@ import pandas as pd
 _ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(_ROOT / "app"))
 
-from data_loader import load_extractions, load_haushalt, load_dokumente, EXTRACTIONS_CSV  # noqa: E402
+from data_loader import (  # noqa: E402
+    EXTRACTIONS_CSV,
+    load_dokumente,
+    load_extractions,
+    load_haushalt,
+)
 from filters import extract_rn_id  # noqa: E402
 
 _META_COLS = ["Berichtsdatum", "Absender", "Ressort_Kuerzel"]

@@ -61,7 +61,7 @@ def _extract_datum(text: str) -> str:
 
 def _extract_absender(text: str) -> str:
     """Organisationsname aus den ersten Kopfzeilen (vor 'Berlin, den' / Datum)."""
-    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines:
         return ""
     first = lines[0]

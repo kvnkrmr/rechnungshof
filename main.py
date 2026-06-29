@@ -1,6 +1,5 @@
-def main():
-    print("Hello from rechnungshof!")
+"""
+Einstiegspunkt — startet die Streamlit-App.
 
-
-if __name__ == "__main__":
-    main()
+Aufruf: uv run streamlit run app/app.py
+"""

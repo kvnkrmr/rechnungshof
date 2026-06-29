@@ -71,10 +71,10 @@ uv run ruff format
 |---|---|
 | `docs/01_konzeption_extraktion.md` | Ansatz, Pattern-Analyse, Ausblick Extraktion |
 | `docs/02_konzeption_datenprodukt.md` | UI-Design, Technologiewahl, Ausblick Dashboard |
-| `docs/06_powerbi_anleitung.md` | Aufbauanleitung Power-BI-Bericht aus dem CSV-Export |
 | `docs/03_prototyp_nutzung.md` | Installationsanleitung und Bedienungshinweise |
 | `docs/04_ki_nutzung.md` | KI-Einsatz, Zeitaufwand, Transparenz |
 | `docs/05_technische_notizen.md` | Datencharakteristika und Implementierungsdetails |
+| `docs/06_powerbi_anleitung.md` | Aufbauanleitung Power-BI-Bericht aus dem CSV-Export |
 
 ## Ergebnisse
 

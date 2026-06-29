@@ -1,10 +1,11 @@
-import pytest
-import pandas as pd
-from pathlib import Path
 import sys
+from pathlib import Path
+
+import pandas as pd
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "app"))
-from data_loader import load_extractions, load_haushalt, get_titel_list
+from data_loader import get_titel_list, load_extractions, load_haushalt
 
 SAMPLE_CSV = Path(__file__).parent.parent / "data" / "sample_extractions.csv"
 
